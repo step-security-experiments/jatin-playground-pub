@@ -10,8 +10,14 @@ jobs:
   diagnostics-smoke-test:
     runs-on: ubuntu-latest
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+          secure-registry: true
+
       - name: Harden Runner
-        uses: h0x0er/harden-runner@fix/public-repo-insights-privacy-simple
+        uses: h0x0er/harden-runner@2fef1afa5b57686a2c7a86ffe1139e8ffdcb1156 # fix/public-repo-insights-privacy-simple
         with:
           egress-policy: audit
 
