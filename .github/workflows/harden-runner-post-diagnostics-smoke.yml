@@ -1,0 +1,30 @@
+name: Harden Runner post diagnostics smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostics-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: h0x0er/harden-runner@fix/public-repo-insights-privacy-simple
+        with:
+          egress-policy: audit
+
+      - name: Generate sample network activity
+        run: curl --fail --silent --show-error --max-time 15 https://api.github.com/zen
+
+      - name: Document expected post-step behavior
+        env:
+          REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [[ "$REPOSITORY_VISIBILITY" == public || ( -z "$REPOSITORY_VISIBILITY" && "$REPOSITORY_PRIVATE" == false ) ]]; then
+            echo 'Public repository: if pre-step reports TLS enabled, raw agent diagnostics should be absent from Post Harden Runner.'
+          else
+            echo 'Non-public repository: this is a control run. Post Harden Runner should still print agent diagnostics when available.'
+          fi
