@@ -1,0 +1,21 @@
+name: Harden Runner INT job summary smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  int-job-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner (INT)
+        uses: h0x0er/harden-runner@rc-51-int
+        with:
+          egress-policy: audit
+
+      # With TLS inspection enabled in INT, this public repo should get
+      # a link-only summary despite the outbound request.
+      - name: Generate sample network activity
+        run: curl --fail --silent --show-error --max-time 15 https://api.github.com/zen
